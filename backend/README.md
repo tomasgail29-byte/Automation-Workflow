@@ -150,6 +150,35 @@ Tasks: `process_message`, `deliver_notification`, `run_followups`,
 `generate_daily_report`, `sync_crm`. Beat schedules daily reports, hourly
 follow-ups, and nightly CRM sync.
 
+## Deploy on Render
+
+The repository-level `render.yaml` configures this API as a Python web service
+whose root directory is `backend`. This is important in a monorepo: without the
+root directory setting, Render looks for `requirements.txt` at the repository
+root instead of inside this directory.
+
+For an existing manually configured Render service, use these settings:
+
+```text
+Root Directory: backend
+Build Command:  pip install --upgrade pip && pip install -r requirements.txt
+Start Command:  uvicorn app.main:app --host 0.0.0.0 --port $PORT
+Health Check:   /health
+```
+
+Set `PYTHON_VERSION=3.12.10`, `ENV=production`, `DEBUG=false`, and a random
+`SECRET_KEY` of at least 32 characters. Set `CORS_ORIGINS` to the deployed
+frontend origin (multiple origins are comma-separated). The committed
+`.python-version` file also pins Python 3.12.10.
+
+If the service must remain rooted at the repository root, the repository-level
+`requirements.txt` forwards to this directory. In that case, use:
+
+```text
+Build Command:  pip install --upgrade pip && pip install -r backend/requirements.txt
+Start Command:  cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+```
+
 ## Production (PostgreSQL + Docker)
 
 ```bash
